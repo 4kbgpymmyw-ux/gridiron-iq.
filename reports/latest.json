@@ -2,7 +2,7 @@ FEED historical schedules: True 7548 records
 FEED sportsbook odds: False Set ODDS_API_KEY
 {
   "date": "2026-12-27",
-  "generated": "2026-12-27T18:06:47.878068+00:00",
+  "generated": "2026-12-27T18:47:09.955342+00:00",
   "games": [
     {
       "kickoff": "2026-12-27T16:05:00-05:00",
@@ -98,15 +98,15 @@ FEED sportsbook odds: False Set ODDS_API_KEY
         "historical schedules": {
           "ok": true,
           "message": "7548 records",
-          "checked": "2026-12-27T18:06:47.877982+00:00"
+          "checked": "2026-12-27T18:47:09.955266+00:00"
         },
         "sportsbook odds": {
           "ok": false,
           "message": "Set ODDS_API_KEY",
-          "checked": "2026-12-27T18:06:47.878057+00:00"
+          "checked": "2026-12-27T18:47:09.955331+00:00"
         }
       },
-      "generated": "2026-12-27T18:06:47.883186+00:00",
+      "generated": "2026-12-27T18:47:09.960088+00:00",
       "limitations": "Untrained descriptive baseline; weather displayed only. Expert, injury, travel and player feeds not connected. No calibrated probabilities or validated picks."
     },
     {
@@ -203,15 +203,15 @@ FEED sportsbook odds: False Set ODDS_API_KEY
         "historical schedules": {
           "ok": true,
           "message": "7548 records",
-          "checked": "2026-12-27T18:06:47.877982+00:00"
+          "checked": "2026-12-27T18:47:09.955266+00:00"
         },
         "sportsbook odds": {
           "ok": false,
           "message": "Set ODDS_API_KEY",
-          "checked": "2026-12-27T18:06:47.878057+00:00"
+          "checked": "2026-12-27T18:47:09.955331+00:00"
         }
       },
-      "generated": "2026-12-27T18:06:47.888801+00:00",
+      "generated": "2026-12-27T18:47:09.965871+00:00",
       "limitations": "Untrained descriptive baseline; weather displayed only. Expert, injury, travel and player feeds not connected. No calibrated probabilities or validated picks."
     },
     {
@@ -308,15 +308,15 @@ FEED sportsbook odds: False Set ODDS_API_KEY
         "historical schedules": {
           "ok": true,
           "message": "7548 records",
-          "checked": "2026-12-27T18:06:47.877982+00:00"
+          "checked": "2026-12-27T18:47:09.955266+00:00"
         },
         "sportsbook odds": {
           "ok": false,
           "message": "Set ODDS_API_KEY",
-          "checked": "2026-12-27T18:06:47.878057+00:00"
+          "checked": "2026-12-27T18:47:09.955331+00:00"
         }
       },
-      "generated": "2026-12-27T18:06:47.894314+00:00",
+      "generated": "2026-12-27T18:47:09.971446+00:00",
       "limitations": "Untrained descriptive baseline; weather displayed only. Expert, injury, travel and player feeds not connected. No calibrated probabilities or validated picks."
     }
   ]
