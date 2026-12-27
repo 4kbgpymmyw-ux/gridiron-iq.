@@ -1,0 +1,113 @@
+FEED historical schedules: True 7548 records
+FEED sportsbook odds: False Set ODDS_API_KEY
+{
+  "date": "2026-12-27",
+  "generated": "2026-12-27T22:40:55.186084+00:00",
+  "games": [
+    {
+      "kickoff": "2026-12-27T20:20:00-05:00",
+      "game": "2026_16_JAX_DAL",
+      "away": "JAX",
+      "home": "DAL",
+      "environment": null,
+      "projection": {
+        "away": 25.3,
+        "home": 24.6
+      },
+      "splits": {
+        "away": {
+          "overall": {
+            "n": 99,
+            "scored": 22.26,
+            "allowed": 22.04,
+            "win_pct": 48.5
+          },
+          "recent": {
+            "n": 8,
+            "scored": 27.75,
+            "allowed": 16.12,
+            "win_pct": 75.0
+          },
+          "Indoor primetime": {
+            "n": 1,
+            "scored": 31.0,
+            "allowed": 24.0,
+            "win_pct": 100.0
+          },
+          "Indoor non-primetime": {
+            "n": 17,
+            "scored": 21.82,
+            "allowed": 25.24,
+            "win_pct": 47.1
+          },
+          "Outdoor primetime": {
+            "n": 9,
+            "scored": 22.11,
+            "allowed": 21.56,
+            "win_pct": 55.6
+          },
+          "Outdoor non-primetime": {
+            "n": 72,
+            "scored": 22.26,
+            "allowed": 21.32,
+            "win_pct": 47.2
+          }
+        },
+        "home": {
+          "overall": {
+            "n": 99,
+            "scored": 27.63,
+            "allowed": 24.35,
+            "win_pct": 56.1
+          },
+          "recent": {
+            "n": 8,
+            "scored": 32.12,
+            "allowed": 32.25,
+            "win_pct": 37.5
+          },
+          "Indoor primetime": {
+            "n": 18,
+            "scored": 27.33,
+            "allowed": 24.39,
+            "win_pct": 58.3
+          },
+          "Indoor non-primetime": {
+            "n": 38,
+            "scored": 30.26,
+            "allowed": 24.34,
+            "win_pct": 63.2
+          },
+          "Outdoor primetime": {
+            "n": 16,
+            "scored": 25.19,
+            "allowed": 23.06,
+            "win_pct": 50.0
+          },
+          "Outdoor non-primetime": {
+            "n": 27,
+            "scored": 25.56,
+            "allowed": 25.11,
+            "win_pct": 48.1
+          }
+        }
+      },
+      "weather": null,
+      "markets": [],
+      "health": {
+        "historical schedules": {
+          "ok": true,
+          "message": "7548 records",
+          "checked": "2026-12-27T22:40:55.185978+00:00"
+        },
+        "sportsbook odds": {
+          "ok": false,
+          "message": "Set ODDS_API_KEY",
+          "checked": "2026-12-27T22:40:55.186070+00:00"
+        }
+      },
+      "generated": "2026-12-27T22:40:55.193454+00:00",
+      "limitations": "Untrained descriptive baseline; weather displayed only. Expert, injury, travel and player feeds not connected. No calibrated probabilities or validated picks."
+    }
+  ]
+}
