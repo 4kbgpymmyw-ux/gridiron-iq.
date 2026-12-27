@@ -1,6 +1,6 @@
 {
   "date": "2026-12-27",
-  "generated": "2026-12-27T17:31:55.866808+00:00",
+  "generated": "2026-12-27T17:45:37.318871+00:00",
   "games": [
     {
       "kickoff": "2026-12-27T13:00:00-05:00",
@@ -96,15 +96,15 @@
         "historical schedules": {
           "ok": true,
           "message": "7548 records",
-          "checked": "2026-12-27T17:31:55.866739+00:00"
+          "checked": "2026-12-27T17:45:37.318821+00:00"
         },
         "sportsbook odds": {
           "ok": false,
           "message": "Set ODDS_API_KEY",
-          "checked": "2026-12-27T17:31:55.866798+00:00"
+          "checked": "2026-12-27T17:45:37.318863+00:00"
         }
       },
-      "generated": "2026-12-27T17:31:55.871805+00:00",
+      "generated": "2026-12-27T17:45:37.322687+00:00",
       "limitations": "Untrained descriptive baseline; weather displayed only. Expert, injury, travel and player feeds not connected. No calibrated probabilities or validated picks."
     },
     {
@@ -201,15 +201,15 @@
         "historical schedules": {
           "ok": true,
           "message": "7548 records",
-          "checked": "2026-12-27T17:31:55.866739+00:00"
+          "checked": "2026-12-27T17:45:37.318821+00:00"
         },
         "sportsbook odds": {
           "ok": false,
           "message": "Set ODDS_API_KEY",
-          "checked": "2026-12-27T17:31:55.866798+00:00"
+          "checked": "2026-12-27T17:45:37.318863+00:00"
         }
       },
-      "generated": "2026-12-27T17:31:55.894987+00:00",
+      "generated": "2026-12-27T17:45:37.328775+00:00",
       "limitations": "Untrained descriptive baseline; weather displayed only. Expert, injury, travel and player feeds not connected. No calibrated probabilities or validated picks."
     },
     {
@@ -306,15 +306,15 @@
         "historical schedules": {
           "ok": true,
           "message": "7548 records",
-          "checked": "2026-12-27T17:31:55.866739+00:00"
+          "checked": "2026-12-27T17:45:37.318821+00:00"
         },
         "sportsbook odds": {
           "ok": false,
           "message": "Set ODDS_API_KEY",
-          "checked": "2026-12-27T17:31:55.866798+00:00"
+          "checked": "2026-12-27T17:45:37.318863+00:00"
         }
       },
-      "generated": "2026-12-27T17:31:55.902405+00:00",
+      "generated": "2026-12-27T17:45:37.333662+00:00",
       "limitations": "Untrained descriptive baseline; weather displayed only. Expert, injury, travel and player feeds not connected. No calibrated probabilities or validated picks."
     },
     {
@@ -411,15 +411,15 @@
         "historical schedules": {
           "ok": true,
           "message": "7548 records",
-          "checked": "2026-12-27T17:31:55.866739+00:00"
+          "checked": "2026-12-27T17:45:37.318821+00:00"
         },
         "sportsbook odds": {
           "ok": false,
           "message": "Set ODDS_API_KEY",
-          "checked": "2026-12-27T17:31:55.866798+00:00"
+          "checked": "2026-12-27T17:45:37.318863+00:00"
         }
       },
-      "generated": "2026-12-27T17:31:55.908239+00:00",
+      "generated": "2026-12-27T17:45:37.338429+00:00",
       "limitations": "Untrained descriptive baseline; weather displayed only. Expert, injury, travel and player feeds not connected. No calibrated probabilities or validated picks."
     },
     {
@@ -516,15 +516,15 @@
         "historical schedules": {
           "ok": true,
           "message": "7548 records",
-          "checked": "2026-12-27T17:31:55.866739+00:00"
+          "checked": "2026-12-27T17:45:37.318821+00:00"
         },
         "sportsbook odds": {
           "ok": false,
           "message": "Set ODDS_API_KEY",
-          "checked": "2026-12-27T17:31:55.866798+00:00"
+          "checked": "2026-12-27T17:45:37.318863+00:00"
         }
       },
-      "generated": "2026-12-27T17:31:55.912995+00:00",
+      "generated": "2026-12-27T17:45:37.342949+00:00",
       "limitations": "Untrained descriptive baseline; weather displayed only. Expert, injury, travel and player feeds not connected. No calibrated probabilities or validated picks."
     },
     {
@@ -621,15 +621,15 @@
         "historical schedules": {
           "ok": true,
           "message": "7548 records",
-          "checked": "2026-12-27T17:31:55.866739+00:00"
+          "checked": "2026-12-27T17:45:37.318821+00:00"
         },
         "sportsbook odds": {
           "ok": false,
           "message": "Set ODDS_API_KEY",
-          "checked": "2026-12-27T17:31:55.866798+00:00"
+          "checked": "2026-12-27T17:45:37.318863+00:00"
         }
       },
-      "generated": "2026-12-27T17:31:55.917806+00:00",
+      "generated": "2026-12-27T17:45:37.348383+00:00",
       "limitations": "Untrained descriptive baseline; weather displayed only. Expert, injury, travel and player feeds not connected. No calibrated probabilities or validated picks."
     },
     {
@@ -726,15 +726,15 @@
         "historical schedules": {
           "ok": true,
           "message": "7548 records",
-          "checked": "2026-12-27T17:31:55.866739+00:00"
+          "checked": "2026-12-27T17:45:37.318821+00:00"
         },
         "sportsbook odds": {
           "ok": false,
           "message": "Set ODDS_API_KEY",
-          "checked": "2026-12-27T17:31:55.866798+00:00"
+          "checked": "2026-12-27T17:45:37.318863+00:00"
         }
       },
-      "generated": "2026-12-27T17:31:55.922635+00:00",
+      "generated": "2026-12-27T17:45:37.353899+00:00",
       "limitations": "Untrained descriptive baseline; weather displayed only. Expert, injury, travel and player feeds not connected. No calibrated probabilities or validated picks."
     },
     {
@@ -831,15 +831,15 @@
         "historical schedules": {
           "ok": true,
           "message": "7548 records",
-          "checked": "2026-12-27T17:31:55.866739+00:00"
+          "checked": "2026-12-27T17:45:37.318821+00:00"
         },
         "sportsbook odds": {
           "ok": false,
           "message": "Set ODDS_API_KEY",
-          "checked": "2026-12-27T17:31:55.866798+00:00"
+          "checked": "2026-12-27T17:45:37.318863+00:00"
         }
       },
-      "generated": "2026-12-27T17:31:55.927646+00:00",
+      "generated": "2026-12-27T17:45:37.359080+00:00",
       "limitations": "Untrained descriptive baseline; weather displayed only. Expert, injury, travel and player feeds not connected. No calibrated probabilities or validated picks."
     },
     {
@@ -936,15 +936,15 @@
         "historical schedules": {
           "ok": true,
           "message": "7548 records",
-          "checked": "2026-12-27T17:31:55.866739+00:00"
+          "checked": "2026-12-27T17:45:37.318821+00:00"
         },
         "sportsbook odds": {
           "ok": false,
           "message": "Set ODDS_API_KEY",
-          "checked": "2026-12-27T17:31:55.866798+00:00"
+          "checked": "2026-12-27T17:45:37.318863+00:00"
         }
       },
-      "generated": "2026-12-27T17:31:55.932488+00:00",
+      "generated": "2026-12-27T17:45:37.363473+00:00",
       "limitations": "Untrained descriptive baseline; weather displayed only. Expert, injury, travel and player feeds not connected. No calibrated probabilities or validated picks."
     }
   ]
