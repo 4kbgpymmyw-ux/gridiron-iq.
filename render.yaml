@@ -1,0 +1,12 @@
+services:
+  - type: web
+    name: gridiron-iq
+    runtime: python
+    plan: free
+    region: virginia
+    buildCommand: python -m compileall -q .
+    startCommand: python server.py
+    healthCheckPath: /api/health
+    envVars:
+      - key: REFRESH_SECONDS
+        value: "300"
