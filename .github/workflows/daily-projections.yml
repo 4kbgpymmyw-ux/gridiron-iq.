@@ -1,0 +1,33 @@
+name: Daily projections
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '15 14,16,18,20,22 * * *'
+permissions:
+  contents: write
+concurrency:
+  group: daily-projections
+  cancel-in-progress: false
+jobs:
+  export:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Export pregame predictions
+        env:
+          ODDS_API_KEY: ${{ secrets.ODDS_API_KEY }}
+        run: |
+          mkdir -p reports
+          python server.py --export > /tmp/projections.json
+          cp /tmp/projections.json reports/latest.json
+          cp /tmp/projections.json "reports/$(date -u +%Y%m%dT%H%M%SZ).json"
+      - name: Publish
+        run: |
+          git config user.name "gridiron-iq-bot"
+          git config user.email "gridiron-iq-bot@users.noreply.github.com"
+          git add reports
+          git commit -m "Archive pregame projections"
+          git push
