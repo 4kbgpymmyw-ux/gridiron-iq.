@@ -137,12 +137,63 @@ def alert_loop():
    health('phone alerts',True,'Telegram monitoring active')
   except Exception:health('phone alerts',False,'Telegram or scoreboard request failed')
   time.sleep(30)
+PUSH_KEY=None
+PUSH_PUBLIC=None
+def init_push():
+ global PUSH_KEY,PUSH_PUBLIC
+ try:
+  import base64
+  from cryptography.hazmat.primitives.asymmetric import ec
+  from cryptography.hazmat.primitives import serialization
+  from py_vapid import Vapid
+  keypath=ROOT/'push-private.pem'
+  if not keypath.exists():
+   k=ec.generate_private_key(ec.SECP256R1())
+   keypath.write_bytes(k.private_bytes(serialization.Encoding.PEM,serialization.PrivateFormat.PKCS8,serialization.NoEncryption()))
+   keypath.chmod(0o600)
+  PUSH_KEY=Vapid.from_file(str(keypath))
+  PUSH_PUBLIC=base64.urlsafe_b64encode(PUSH_KEY.public_key.public_bytes(serialization.Encoding.X962,serialization.PublicFormat.UncompressedPoint)).decode().rstrip('=')
+  with sqlite3.connect(DB) as db:db.execute('create table if not exists push_subs (endpoint text primary key, payload text)')
+ except Exception:health('web push',False,'Push initialization failed')
+def push_loop():
+ from pywebpush import webpush, WebPushException
+ sent=set()
+ while True:
+  try:
+   for g in live_games().get('games',[]):
+    for s in g['signals']:
+     key=(g['id'],s['team'],s['market'])
+     with sqlite3.connect(DB) as db:subs=db.execute('select endpoint,payload from push_subs').fetchall()
+     for endpoint,payload in subs:
+      marker=(endpoint,key)
+      if marker in sent:continue
+      try:
+       webpush(subscription_info=json.loads(payload),data=json.dumps({'title':'Gridiron IQ · Scenario watch','body':s['team']+' | '+s['market']+' | '+s['reason'],'tag':str(key)}),vapid_private_key=PUSH_KEY,vapid_claims={'sub':'https://gridiron-iq-otp0.onrender.com'},ttl=60,timeout=10)
+       sent.add(marker)
+      except WebPushException as e:
+       if e.response is not None and e.response.status_code in (404,410):
+        with sqlite3.connect(DB) as db:db.execute('delete from push_subs where endpoint=?',(endpoint,))
+  except Exception:health('web push',False,'Push monitoring error')
+  time.sleep(30)
 class Handler(SimpleHTTPRequestHandler):
  def __init__(self,*a,**kw):super().__init__(*a,directory=str(ROOT/'public'),**kw)
  def send_json(self,x,code=200):
   b=json.dumps(x).encode();self.send_response(code);self.send_header('Content-Type','application/json');self.send_header('Cache-Control','no-store');self.end_headers();self.wfile.write(b)
+ def do_POST(self):
+  if self.path!='/api/push/subscribe':return self.send_json({'error':'Not found'},404)
+  if not PUSH_PUBLIC:return self.send_json({'error':'Push unavailable'},503)
+  try:
+   n=int(self.headers.get('Content-Length','0'))
+   if not 0<n<=8192:raise ValueError()
+   x=json.loads(self.rfile.read(n));u=urllib.parse.urlparse(x['endpoint'])
+   if u.scheme!='https' or u.hostname!='web.push.apple.com' and not (u.hostname or '').endswith('.push.apple.com'):raise ValueError()
+   if not all(isinstance(x['keys'].get(k),str) for k in ('auth','p256dh')):raise ValueError()
+   with sqlite3.connect(DB) as db:db.execute('insert or replace into push_subs values (?,?)',(x['endpoint'],json.dumps(x)))
+   return self.send_json({'ok':True})
+  except Exception:return self.send_json({'error':'Invalid Apple push subscription'},400)
  def do_GET(self):
   u=urllib.parse.urlparse(self.path)
+  if u.path=='/api/push/key':return self.send_json({'key':PUSH_PUBLIC})
   if u.path=='/api/live':return self.send_json(live_games())
   if u.path=='/api/health':return self.send_json({'status':'ok','service':'Gridiron IQ','timestamp':stamp()})
   if u.path=='/api/status':
@@ -173,5 +224,12 @@ if __name__=='__main__':
  with sqlite3.connect(DB) as c:c.execute('create table if not exists predictions (generated text, game text, payload text)')
  if '--export' in sys.argv:
   print(json.dumps(export_daily(),indent=2));sys.exit(0)
+ try:
+  import pywebpush
+ except ImportError:
+  import subprocess
+  subprocess.run([sys.executable,'-m','pip','install','-r',str(ROOT/'requirements.txt')],check=False,timeout=90)
+ init_push()
+ if PUSH_PUBLIC:threading.Thread(target=push_loop,daemon=True).start()
  threading.Thread(target=alert_loop,daemon=True).start()
  threading.Thread(target=loop,daemon=True).start();ThreadingHTTPServer(('0.0.0.0',int(os.getenv('PORT','8000'))),Handler).serve_forever()
