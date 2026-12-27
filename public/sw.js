@@ -1,0 +1,1 @@
+self.addEventListener('push',e=>{let x={};try{x=e.data.json()}catch{}e.waitUntil(self.registration.showNotification(x.title||'Gridiron IQ',{body:x.body||'New scenario watch',tag:x.tag||'gridiron',data:{url:'/'}}))});self.addEventListener('notificationclick',e=>{e.notification.close();e.waitUntil(clients.openWindow('/'))});
