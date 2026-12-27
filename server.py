@@ -119,6 +119,24 @@ def live_games():
    return {'error':'Live scoreboard unavailable','generated':stamp(),'games':[]}
   LIVE_CACHE.update(at=time.monotonic(),data=out)
   return out
+def alert_loop():
+ token=os.getenv('TELEGRAM_BOT_TOKEN','');chat=os.getenv('TELEGRAM_CHAT_ID','')
+ if not token or not chat:return
+ sent=set()
+ while True:
+  try:
+   x=live_games()
+   for g in x.get('games',[]):
+    for s in g['signals']:
+     key=(g['id'],s['team'],s['market'])
+     if key in sent:continue
+     msg='GRIDIRON IQ | Experimental scenario watch\n'+g['away']+' '+str(g['away_score'])+' - '+g['home']+' '+str(g['home_score'])+'\n'+g['status']+'\n'+s['team']+' | '+s['market']+'\n'+s['reason']+'\nNo verified live line or calibrated edge. Paper research only.'
+     req=urllib.request.Request('https://api.telegram.org/bot'+token+'/sendMessage',data=json.dumps({'chat_id':chat,'text':msg}).encode(),headers={'Content-Type':'application/json'})
+     with urllib.request.urlopen(req,timeout=15) as r:result=json.load(r)
+     if result.get('ok'):sent.add(key)
+   health('phone alerts',True,'Telegram monitoring active')
+  except Exception:health('phone alerts',False,'Telegram or scoreboard request failed')
+  time.sleep(30)
 class Handler(SimpleHTTPRequestHandler):
  def __init__(self,*a,**kw):super().__init__(*a,directory=str(ROOT/'public'),**kw)
  def send_json(self,x,code=200):
@@ -155,4 +173,5 @@ if __name__=='__main__':
  with sqlite3.connect(DB) as c:c.execute('create table if not exists predictions (generated text, game text, payload text)')
  if '--export' in sys.argv:
   print(json.dumps(export_daily(),indent=2));sys.exit(0)
+ threading.Thread(target=alert_loop,daemon=True).start()
  threading.Thread(target=loop,daemon=True).start();ThreadingHTTPServer(('0.0.0.0',int(os.getenv('PORT','8000'))),Handler).serve_forever()
