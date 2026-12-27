@@ -1,5 +1,6 @@
 import csv, io, json, os, sqlite3, threading, time, math, urllib.request, urllib.parse
 from datetime import datetime, timezone
+from zoneinfo import ZoneInfo
 from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
 from pathlib import Path
 ROOT=Path(__file__).resolve().parent
@@ -25,10 +26,13 @@ def canon(t):return {'OAK':'LV','SD':'LAC','STL':'LA','LAR':'LA','WSH':'WAS'}.ge
 def refresh_history():
  try:
   rows=list(csv.DictReader(io.StringIO(fetch(SOURCE).decode('utf-8-sig'))));assert rows and 'game_id' in rows[0]
-  today=datetime.now(timezone.utc).date().isoformat()
+  today=datetime.now(ZoneInfo('America/New_York')).date().isoformat()
+  ordered=sorted(rows,key=lambda g:(g.get('gameday',''),g.get('gametime','')))
+  upcoming=next((g for g in ordered if g.get('gameday','')>=today),None)
+  week=[g for g in ordered if upcoming and (g.get('season'),g.get('week'))==(upcoming.get('season'),upcoming.get('week'))]
   with LOCK:
    state['history']=[g for g in rows if num(g.get('home_score')) is not None and num(g.get('away_score')) is not None]
-   state['games']=[g for g in rows if today<=g['gameday'] and num(g.get('home_score')) is None][:64]
+   state['games']=week
   health('historical schedules',True,f'{len(rows)} records')
  except Exception as e:health('historical schedules',False,type(e).__name__)
 NAMES=dict(zip('ARI ATL BAL BUF CAR CHI CIN CLE DAL DEN DET GB HOU IND JAC KC LA LAC LV MIA MIN NE NO NYG NYJ PHI PIT SEA SF TB TEN WAS'.split(),'Arizona Cardinals|Atlanta Falcons|Baltimore Ravens|Buffalo Bills|Carolina Panthers|Chicago Bears|Cincinnati Bengals|Cleveland Browns|Dallas Cowboys|Denver Broncos|Detroit Lions|Green Bay Packers|Houston Texans|Indianapolis Colts|Jacksonville Jaguars|Kansas City Chiefs|Los Angeles Rams|Los Angeles Chargers|Las Vegas Raiders|Miami Dolphins|Minnesota Vikings|New England Patriots|New Orleans Saints|New York Giants|New York Jets|Philadelphia Eagles|Pittsburgh Steelers|Seattle Seahawks|San Francisco 49ers|Tampa Bay Buccaneers|Tennessee Titans|Washington Commanders'.split('|')))
@@ -45,7 +49,7 @@ def refresh_weather():
  with LOCK:games=list(state['games'])
  out={};errors=0
  for g in games:
-  if roof(g)!='Outdoor' or canon(g['home_team']) not in COORD or g.get('location')!='Home':continue
+  if num(g.get('home_score')) is not None or roof(g)!='Outdoor' or canon(g['home_team']) not in COORD or g.get('location')!='Home':continue
   try:
    lat,lon=COORD[canon(g['home_team'])];dt=g['gameday']+'T'+g['gametime'];url='https://api.open-meteo.com/v1/forecast?'+urllib.parse.urlencode({'latitude':lat,'longitude':lon,'hourly':'temperature_2m,wind_speed_10m,precipitation_probability','temperature_unit':'fahrenheit','wind_speed_unit':'mph','timezone':'America/New_York','forecast_days':7});h=json.loads(fetch(url))['hourly'];idx=h['time'].index(dt[:13]+':00');out[g['game_id']]={k:h[k][idx] for k in ['temperature_2m','wind_speed_10m','precipitation_probability']}
   except Exception:errors+=1
@@ -88,6 +92,7 @@ def loop():
   if now-last_weather>900 or not last_weather:refresh_weather();last_weather=now
   with LOCK:games=list(state['games'])
   for g in games:
+   if num(g.get('home_score')) is not None:continue
    try:predict(g)
    except Exception as e:health('prediction engine',False,type(e).__name__)
   time.sleep(max(60,int(os.getenv('REFRESH_SECONDS','300'))))
@@ -99,7 +104,7 @@ class Handler(SimpleHTTPRequestHandler):
   u=urllib.parse.urlparse(self.path)
   if u.path=='/api/health':return self.send_json({'status':'ok','service':'Gridiron IQ','timestamp':stamp()})
   if u.path=='/api/status':
-   with LOCK:x={'health':dict(state['health']),'games':[{k:g.get(k) for k in ['game_id','away_team','home_team','gameday','gametime']} for g in state['games']]}
+   with LOCK:x={'health':dict(state['health']),'games':[{k:g.get(k) for k in ['game_id','away_team','home_team','gameday','gametime','week','season','home_score','away_score','roof','stadium','game_type']} for g in state['games']]}
    return self.send_json(x)
   if u.path=='/api/predict':
    gid=urllib.parse.parse_qs(u.query).get('id',[''])[0]
