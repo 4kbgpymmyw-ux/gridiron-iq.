@@ -1,5 +1,9 @@
 name: Daily projections
 on:
+  push:
+    paths:
+      - 'server.py'
+      - '.github/workflows/daily-projections.yml'
   workflow_dispatch:
   schedule:
     - cron: '15 14,16,18,20,22 * * *'
