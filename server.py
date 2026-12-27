@@ -1,4 +1,4 @@
-import csv, io, json, os, sqlite3, threading, time, math, urllib.request, urllib.parse
+import csv, io, json, os, sqlite3, threading, time, math, urllib.request, urllib.parse, sys
 from datetime import datetime, timezone
 from zoneinfo import ZoneInfo
 from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
@@ -39,7 +39,7 @@ NAMES=dict(zip('ARI ATL BAL BUF CAR CHI CIN CLE DAL DEN DET GB HOU IND JAC KC LA
 def refresh_odds():
  if not KEY:health('sportsbook odds',False,'Set ODDS_API_KEY');return
  try:
-  url='https://api.the-odds-api.com/v4/sports/americanfootball_nfl/odds/?'+urllib.parse.urlencode({'apiKey':KEY,'regions':'us','markets':'spreads,totals','oddsFormat':'american'})
+  url='https://api.the-odds-api.com/v4/sports/americanfootball_nfl/odds/?'+urllib.parse.urlencode({'apiKey':KEY,'regions':'us','markets':'h2h,spreads,totals','oddsFormat':'american'})
   rows=json.loads(fetch(url));assert isinstance(rows,list)
   with LOCK:state['odds']={(r['away_team'],r['home_team'],r['commence_time'][:10]):r for r in rows}
   health('sportsbook odds',True,f'{len(rows)} matchups')
@@ -114,6 +114,21 @@ class Handler(SimpleHTTPRequestHandler):
    with sqlite3.connect(DB) as c:rows=c.execute('select payload from predictions order by generated desc limit 50').fetchall()
    return self.send_json([json.loads(r[0]) for r in rows])
   return super().do_GET()
+def export_daily():
+ refresh_history()
+ if not state['health'].get('historical schedules',{}).get('ok'):raise RuntimeError('Schedule refresh failed')
+ refresh_odds()
+ today=datetime.now(ZoneInfo('America/New_York')).date().isoformat()
+ games=[g for g in state['games'] if g['gameday']==today]
+ out={'date':today,'generated':stamp(),'games':[]}
+ for g in games:
+  kickoff=datetime.fromisoformat(g['gameday']+'T'+g['gametime']).replace(tzinfo=ZoneInfo('America/New_York'))
+  if kickoff<=datetime.now(timezone.utc) or num(g.get('home_score')) is not None:continue
+  p=predict(g)
+  out['games'].append({'kickoff':kickoff.isoformat(),**p})
+ return out
 if __name__=='__main__':
  with sqlite3.connect(DB) as c:c.execute('create table if not exists predictions (generated text, game text, payload text)')
+ if '--export' in sys.argv:
+  print(json.dumps(export_daily(),indent=2));sys.exit(0)
  threading.Thread(target=loop,daemon=True).start();ThreadingHTTPServer(('0.0.0.0',int(os.getenv('PORT','8000'))),Handler).serve_forever()
