@@ -13,6 +13,7 @@ def fetch(url):
  with urllib.request.urlopen(url,timeout=25) as r:return r.read()
 def stamp():return datetime.now(timezone.utc).isoformat()
 def health(k,ok,msg):
+ print(f'FEED {k}: {ok} {msg}',flush=True)
  with LOCK:state['health'][k]={'ok':ok,'message':msg,'checked':stamp()}
 def num(x):
  try:
