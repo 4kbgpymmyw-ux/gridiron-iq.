@@ -1,0 +1,114 @@
+import csv, io, json, os, sqlite3, threading, time, math, urllib.request, urllib.parse
+from datetime import datetime, timezone
+from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
+from pathlib import Path
+ROOT=Path(__file__).resolve().parent
+DB=Path(os.getenv('DB_PATH',str(ROOT/'gridiron.sqlite3')))
+SOURCE='https://raw.githubusercontent.com/nflverse/nfldata/master/data/games.csv'
+LOCK=threading.Lock()
+state={'games':[],'history':[],'odds':{},'weather':{},'health':{}}
+KEY=os.getenv('ODDS_API_KEY','')
+def fetch(url):
+ with urllib.request.urlopen(url,timeout=25) as r:return r.read()
+def stamp():return datetime.now(timezone.utc).isoformat()
+def health(k,ok,msg):
+ with LOCK:state['health'][k]={'ok':ok,'message':msg,'checked':stamp()}
+def num(x):
+ try:
+  v=float(x);return v if math.isfinite(v) else None
+ except (ValueError,TypeError):return None
+def roof(g):return {'dome':'Indoor','closed':'Indoor','open':'Outdoor','outdoors':'Outdoor'}.get(g.get('roof'))
+def prime(g):
+ try:return int(g['gametime'].split(':')[0])>=19
+ except:return None
+def canon(t):return {'OAK':'LV','SD':'LAC','STL':'LA','LAR':'LA','WSH':'WAS'}.get(t,t)
+def refresh_history():
+ try:
+  rows=list(csv.DictReader(io.StringIO(fetch(SOURCE).decode('utf-8-sig'))));assert rows and 'game_id' in rows[0]
+  today=datetime.now(timezone.utc).date().isoformat()
+  with LOCK:
+   state['history']=[g for g in rows if num(g.get('home_score')) is not None and num(g.get('away_score')) is not None]
+   state['games']=[g for g in rows if today<=g['gameday'] and num(g.get('home_score')) is None][:64]
+  health('historical schedules',True,f'{len(rows)} records')
+ except Exception as e:health('historical schedules',False,type(e).__name__)
+NAMES=dict(zip('ARI ATL BAL BUF CAR CHI CIN CLE DAL DEN DET GB HOU IND JAC KC LA LAC LV MIA MIN NE NO NYG NYJ PHI PIT SEA SF TB TEN WAS'.split(),'Arizona Cardinals|Atlanta Falcons|Baltimore Ravens|Buffalo Bills|Carolina Panthers|Chicago Bears|Cincinnati Bengals|Cleveland Browns|Dallas Cowboys|Denver Broncos|Detroit Lions|Green Bay Packers|Houston Texans|Indianapolis Colts|Jacksonville Jaguars|Kansas City Chiefs|Los Angeles Rams|Los Angeles Chargers|Las Vegas Raiders|Miami Dolphins|Minnesota Vikings|New England Patriots|New Orleans Saints|New York Giants|New York Jets|Philadelphia Eagles|Pittsburgh Steelers|Seattle Seahawks|San Francisco 49ers|Tampa Bay Buccaneers|Tennessee Titans|Washington Commanders'.split('|')))
+def refresh_odds():
+ if not KEY:health('sportsbook odds',False,'Set ODDS_API_KEY');return
+ try:
+  url='https://api.the-odds-api.com/v4/sports/americanfootball_nfl/odds/?'+urllib.parse.urlencode({'apiKey':KEY,'regions':'us','markets':'spreads,totals','oddsFormat':'american'})
+  rows=json.loads(fetch(url));assert isinstance(rows,list)
+  with LOCK:state['odds']={(r['away_team'],r['home_team'],r['commence_time'][:10]):r for r in rows}
+  health('sportsbook odds',True,f'{len(rows)} matchups')
+ except Exception as e:health('sportsbook odds',False,type(e).__name__)
+COORD={'BUF':(42.77,-78.79),'GB':(44.50,-88.06),'CHI':(41.86,-87.62),'PIT':(40.45,-80.02),'BAL':(39.28,-76.62),'KC':(39.05,-94.48),'DEN':(39.74,-105.02),'NE':(42.09,-71.26),'NYJ':(40.81,-74.07),'NYG':(40.81,-74.07),'PHI':(39.90,-75.17),'CLE':(41.51,-81.70),'CIN':(39.10,-84.52),'SEA':(47.60,-122.33),'SF':(37.40,-121.97),'MIA':(25.96,-80.24),'TB':(27.98,-82.50),'CAR':(35.23,-80.85),'JAC':(30.32,-81.64),'TEN':(36.17,-86.77),'WAS':(38.91,-76.86)}
+def refresh_weather():
+ with LOCK:games=list(state['games'])
+ out={};errors=0
+ for g in games:
+  if roof(g)!='Outdoor' or canon(g['home_team']) not in COORD or g.get('location')!='Home':continue
+  try:
+   lat,lon=COORD[canon(g['home_team'])];dt=g['gameday']+'T'+g['gametime'];url='https://api.open-meteo.com/v1/forecast?'+urllib.parse.urlencode({'latitude':lat,'longitude':lon,'hourly':'temperature_2m,wind_speed_10m,precipitation_probability','temperature_unit':'fahrenheit','wind_speed_unit':'mph','timezone':'America/New_York','forecast_days':7});h=json.loads(fetch(url))['hourly'];idx=h['time'].index(dt[:13]+':00');out[g['game_id']]={k:h[k][idx] for k in ['temperature_2m','wind_speed_10m','precipitation_probability']}
+  except Exception:errors+=1
+ with LOCK:state['weather']=out
+ health('weather',bool(out),f'{len(out)} forecasts; {errors} unavailable; informational only')
+def splits(team,g,history,years=5):
+ rows=[];cutoff=int(g['season'])-years
+ for x in history:
+  if x['gameday']>=g['gameday'] or int(x['season'])<cutoff or x.get('game_type')!='REG':continue
+  h,a=canon(x['home_team']),canon(x['away_team']);t=canon(team)
+  if t not in (h,a):continue
+  p=float(x['home_score'] if t==h else x['away_score']);q=float(x['away_score'] if t==h else x['home_score']);rows.append((x,p,q))
+ def summary(rs):
+  n=len(rs);return {'n':n,'scored':round(sum(p for _,p,q in rs)/n,2) if n else None,'allowed':round(sum(q for _,p,q in rs)/n,2) if n else None,'win_pct':round(100*sum((p>q)+.5*(p==q) for _,p,q in rs)/n,1) if n else None}
+ groups={'overall':summary(rows),'recent':summary(sorted(rows,key=lambda x:x[0]['gameday'],reverse=True)[:8])}
+ for r in ['Indoor','Outdoor']:
+  for p in [True,False]:groups[r+' '+('primetime' if p else 'non-primetime')]=summary([x for x in rows if roof(x[0])==r and prime(x[0])==p])
+ return groups
+def predict(g):
+ with LOCK:hist=list(state['history']);weather=state['weather'].get(g['game_id']);odds=dict(state['odds']);status=dict(state['health'])
+ a,h=splits(g['away_team'],g,hist),splits(g['home_team'],g,hist);key=roof(g)+' '+('primetime' if prime(g) else 'non-primetime') if roof(g) and prime(g) is not None else None
+ def estimate(s,k):
+  base=s['overall'][k];recent=s['recent'][k];situ=s.get(key,{});n=situ.get('n',0)
+  if base is None:return None
+  v=.7*base+.3*(recent if recent is not None else base);return (v*20+situ[k]*n)/(20+n) if n else v
+ ap,ad,hp,hd=estimate(a,'scored'),estimate(a,'allowed'),estimate(h,'scored'),estimate(h,'allowed');projection=None if None in (ap,ad,hp,hd) else {'away':round((ap+hd)/2,1),'home':round((hp+ad)/2,1)}
+ event=odds.get((NAMES.get(canon(g['away_team'])),NAMES.get(canon(g['home_team'])),g['gameday'])) or {};markets=[]
+ for b in event.get('bookmakers',[]):
+  for m in b.get('markets',[]):
+   for o in m.get('outcomes',[]):markets.append({'book':b['title'],'market':m['key'],'name':o['name'],'line':o.get('point'),'price':o.get('price'),'updated':m.get('last_update')})
+ out={'game':g['game_id'],'away':g['away_team'],'home':g['home_team'],'environment':key,'projection':projection,'splits':{'away':a,'home':h},'weather':weather,'markets':markets,'health':status,'generated':stamp(),'limitations':'Untrained descriptive baseline; weather displayed only. Expert, injury, travel and player feeds not connected. No calibrated probabilities or validated picks.'}
+ with sqlite3.connect(DB) as c:c.execute('insert into predictions values (?, ?, ?)',(out['generated'],g['game_id'],json.dumps(out)))
+ return out
+def loop():
+ last_hist=last_weather=0
+ while True:
+  now=time.monotonic()
+  if now-last_hist>3600 or not last_hist:refresh_history();last_hist=now
+  refresh_odds()
+  if now-last_weather>900 or not last_weather:refresh_weather();last_weather=now
+  with LOCK:games=list(state['games'])
+  for g in games:
+   try:predict(g)
+   except Exception as e:health('prediction engine',False,type(e).__name__)
+  time.sleep(max(60,int(os.getenv('REFRESH_SECONDS','300'))))
+class Handler(SimpleHTTPRequestHandler):
+ def __init__(self,*a,**kw):super().__init__(*a,directory=str(ROOT/'public'),**kw)
+ def send_json(self,x,code=200):
+  b=json.dumps(x).encode();self.send_response(code);self.send_header('Content-Type','application/json');self.send_header('Cache-Control','no-store');self.end_headers();self.wfile.write(b)
+ def do_GET(self):
+  u=urllib.parse.urlparse(self.path)
+  if u.path=='/api/health':return self.send_json({'status':'ok','service':'Gridiron IQ','timestamp':stamp()})
+  if u.path=='/api/status':
+   with LOCK:x={'health':dict(state['health']),'games':[{k:g.get(k) for k in ['game_id','away_team','home_team','gameday','gametime']} for g in state['games']]}
+   return self.send_json(x)
+  if u.path=='/api/predict':
+   gid=urllib.parse.parse_qs(u.query).get('id',[''])[0]
+   with LOCK:g=next((g for g in state['games'] if g['game_id']==gid),None)
+   return self.send_json(predict(g)) if g else self.send_json({'error':'Game unavailable'},404)
+  if u.path=='/api/history':
+   with sqlite3.connect(DB) as c:rows=c.execute('select payload from predictions order by generated desc limit 50').fetchall()
+   return self.send_json([json.loads(r[0]) for r in rows])
+  return super().do_GET()
+if __name__=='__main__':
+ with sqlite3.connect(DB) as c:c.execute('create table if not exists predictions (generated text, game text, payload text)')
+ threading.Thread(target=loop,daemon=True).start();ThreadingHTTPServer(('0.0.0.0',int(os.getenv('PORT','8000'))),Handler).serve_forever()
