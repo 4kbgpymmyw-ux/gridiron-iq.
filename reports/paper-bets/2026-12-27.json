@@ -1,0 +1,56 @@
+{
+  "date": "2026-12-27",
+  "bankroll": 1000,
+  "simulated": true,
+  "model_report_sha": "9efb628fd281e59acb3cb0c7515ebf914e061946",
+  "odds_source": "https://www.vegasinsider.com/nfl/nfl-week-16-odds-2026/",
+  "odds_snapshot": "2026-12-26",
+  "picks": [
+    [
+      "NE +2.5",
+      -106,
+      150
+    ],
+    [
+      "PIT +3",
+      -117,
+      150
+    ],
+    [
+      "JAX DAL under 55.5",
+      -118,
+      150
+    ],
+    [
+      "TEN LV under 51.5",
+      -102,
+      150
+    ],
+    [
+      "ARI +6.5",
+      -112,
+      125
+    ],
+    [
+      "MIA +4.5",
+      -114,
+      125
+    ],
+    [
+      "TB ATL over 41.5",
+      -105,
+      50
+    ],
+    [
+      "BAL ML",
+      -156,
+      50
+    ],
+    [
+      "SF ML",
+      -154,
+      50
+    ]
+  ],
+  "status": "pending"
+}
