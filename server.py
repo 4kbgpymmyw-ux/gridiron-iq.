@@ -98,6 +98,47 @@ def loop():
   time.sleep(max(60,int(os.getenv('REFRESH_SECONDS','300'))))
 LIVE_LOCK=threading.Lock()
 LIVE_CACHE={'at':0,'data':None}
+def live_player_stats(event):
+ raw=json.loads(fetch('https://site.api.espn.com/apis/site/v2/sports/football/nfl/summary?event='+urllib.parse.quote(event)))
+ players=[]
+ for team in raw.get('boxscore',{}).get('players',[]):
+  for group in team.get('statistics',[]):
+   market={'passing':'player_pass_yds','rushing':'player_rush_yds','receiving':'player_reception_yds'}.get(group.get('name'))
+   labels=group.get('labels',[])
+   if not market or 'YDS' not in labels:continue
+   for a in group.get('athletes',[]):
+    stats=a.get('stats',[]);i=labels.index('YDS')
+    if len(stats)<=i or num(stats[i]) is None:continue
+    players.append({'name':a['athlete']['displayName'],'team':team['team']['displayName'],'market':market,'yards':num(stats[i])})
+ return players
+def live_market_signals(g,players):
+ if not KEY:return []
+ with LOCK:events=list(state['odds'].values())
+ event=next((e for e in events if e['home_team']==g['home'] and e['away_team']==g['away'] and abs((datetime.fromisoformat(e['commence_time'].replace('Z','+00:00'))-datetime.now(timezone.utc)).total_seconds())<21600),None)
+ if not event:return []
+ q=g['quarter']
+ if q not in (2,3,4):return []
+ try:m,s=map(int,g['clock'].split(':'));elapsed=(q-1)*15+15-m-s/60
+ except ValueError:return []
+ if elapsed<20 or elapsed>55:return []
+ url='https://api.the-odds-api.com/v4/sports/americanfootball_nfl/events/'+event['id']+'/odds?'+urllib.parse.urlencode({'apiKey':KEY,'regions':'us','markets':'player_pass_yds,player_rush_yds,player_reception_yds,totals,spreads','oddsFormat':'american'})
+ data=json.loads(fetch(url));signals=[]
+ for b in data.get('bookmakers',[]):
+  for market in b.get('markets',[]):
+   updated=market.get('last_update') or b.get('last_update')
+   if not updated or not 0<=(datetime.now(timezone.utc)-datetime.fromisoformat(updated.replace('Z','+00:00'))).total_seconds()<=120:continue
+   for o in market.get('outcomes',[]):
+    line=num(o.get('point'));price=num(o.get('price'))
+    if line is None or price is None or o.get('name') not in ('Over','Under'):continue
+    p=next((p for p in players if p['name']==o.get('description') and p['market']==market['key']),None)
+    if market['key']=='totals':actual=g['away_score']+g['home_score'];name='Game total';threshold=7
+    elif p:actual=p['yards'];name=p['name'];threshold=25 if market['key']=='player_pass_yds' else 15
+    else:continue
+    projection=actual*60/elapsed;delta=projection-line
+    if abs(delta)<threshold or (delta>0)!=(o['name']=='Over') or line<=actual:continue
+    signals.append({'team':name,'market':market['key']+' '+o['name']+' '+str(line),'reason':f"{b['title']} {price:+g}; current {actual:g}; pace {projection:.1f}; difference {delta:+.1f}. Unvalidated paper signal.",'type':'Experimental market comparison','line':line,'price':price,'projection':round(projection,1),'book':b['title'],'updated':updated})
+ return signals[:8]
+LIVE_DETAIL={}
 def live_games():
  with LIVE_LOCK:
   if time.monotonic()-LIVE_CACHE['at']<30 and LIVE_CACHE['data'] is not None:return LIVE_CACHE['data']
@@ -114,7 +155,16 @@ def live_games():
      if q>=3:signals.append({'team':leading['team']['displayName'],'market':'RB rushing','reason':'Leading by double digits in the second half; monitor rushing usage.','type':'Unvalidated scenario watch'})
     sit=comp.get('situation') or {}
     games.append({'id':e['id'],'away':a['team']['displayName'],'home':h['team']['displayName'],'away_score':ap,'home_score':hp,'quarter':q,'clock':clock,'phase':phase,'status':st['type']['detail'],'down':sit.get('downDistanceText'),'possession':sit.get('possession'),'signals':signals})
-   out={'generated':stamp(),'source':'ESPN public scoreboard','games':games,'limitations':'Scenario watches only; no historical live calibration, player usage or live market feed.'}
+   for g in games:
+    if g['phase']!='in':continue
+    old=LIVE_DETAIL.get(g['id'],{})
+    if time.monotonic()-old.get('at',-1000)>=120:
+     try:
+      players=live_player_stats(g['id']);signals=live_market_signals(g,players)
+      old={'at':time.monotonic(),'players':players,'market_signals':signals};LIVE_DETAIL[g['id']]=old
+     except Exception:old={};LIVE_DETAIL.pop(g['id'],None)
+    g['players']=old.get('players',[]);g['signals']+=old.get('market_signals',[])
+   out={'generated':stamp(),'source':'ESPN public scoreboard and box scores; The Odds API when configured','games':games,'limitations':'Pace comparisons are unvalidated; live odds require ODDS_API_KEY and supported markets. No calibrated probabilities.'}
   except Exception as e:
    return {'error':'Live scoreboard unavailable','generated':stamp(),'games':[]}
   LIVE_CACHE.update(at=time.monotonic(),data=out)
@@ -162,13 +212,14 @@ def push_loop():
   try:
    for g in live_games().get('games',[]):
     for s in g['signals']:
+     if s.get('type')!='Experimental market comparison':continue
      key=(g['id'],s['team'],s['market'])
      with sqlite3.connect(DB) as db:subs=db.execute('select endpoint,payload from push_subs').fetchall()
      for endpoint,payload in subs:
       marker=(endpoint,key)
       if marker in sent:continue
       try:
-       webpush(subscription_info=json.loads(payload),data=json.dumps({'title':'Gridiron IQ · Scenario watch','body':s['team']+' | '+s['market']+' | '+s['reason'],'tag':str(key)}),vapid_private_key=PUSH_KEY,vapid_claims={'sub':'https://gridiron-iq-otp0.onrender.com'},ttl=60,timeout=10)
+       webpush(subscription_info=json.loads(payload),data=json.dumps({'title':'Gridiron IQ · Paper market signal','body':s['team']+' | '+s['market']+' | '+s['reason'],'tag':str(key)}),vapid_private_key=PUSH_KEY,vapid_claims={'sub':'https://gridiron-iq-otp0.onrender.com'},ttl=60,timeout=10)
        sent.add(marker)
       except WebPushException as e:
        if e.response is not None and e.response.status_code in (404,410):
