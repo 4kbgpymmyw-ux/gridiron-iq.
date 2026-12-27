@@ -96,12 +96,36 @@ def loop():
    try:predict(g)
    except Exception as e:health('prediction engine',False,type(e).__name__)
   time.sleep(max(60,int(os.getenv('REFRESH_SECONDS','300'))))
+LIVE_LOCK=threading.Lock()
+LIVE_CACHE={'at':0,'data':None}
+def live_games():
+ with LIVE_LOCK:
+  if time.monotonic()-LIVE_CACHE['at']<30 and LIVE_CACHE['data'] is not None:return LIVE_CACHE['data']
+  try:
+   raw=json.loads(fetch('https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard'))
+   games=[]
+   for e in raw.get('events',[]):
+    comp=e['competitions'][0];st=comp['status'];teams={t['homeAway']:t for t in comp['competitors']}
+    a,h=teams['away'],teams['home'];ap,hp=int(a.get('score',0)),int(h.get('score',0))
+    q=st.get('period',0);clock=st.get('displayClock','');phase=st['type']['state'];signals=[]
+    if phase=='in' and q>=2 and abs(ap-hp)>=10:
+     trailing=a if ap<hp else h;leading=h if ap<hp else a
+     signals.append({'team':trailing['team']['displayName'],'market':'QB passing / WR receiving','reason':'Trailing by '+str(abs(ap-hp))+' points; monitor passing volume.','type':'Unvalidated scenario watch'})
+     if q>=3:signals.append({'team':leading['team']['displayName'],'market':'RB rushing','reason':'Leading by double digits in the second half; monitor rushing usage.','type':'Unvalidated scenario watch'})
+    sit=comp.get('situation') or {}
+    games.append({'id':e['id'],'away':a['team']['displayName'],'home':h['team']['displayName'],'away_score':ap,'home_score':hp,'quarter':q,'clock':clock,'phase':phase,'status':st['type']['detail'],'down':sit.get('downDistanceText'),'possession':sit.get('possession'),'signals':signals})
+   out={'generated':stamp(),'source':'ESPN public scoreboard','games':games,'limitations':'Scenario watches only; no historical live calibration, player usage or live market feed.'}
+  except Exception as e:
+   return {'error':'Live scoreboard unavailable','generated':stamp(),'games':[]}
+  LIVE_CACHE.update(at=time.monotonic(),data=out)
+  return out
 class Handler(SimpleHTTPRequestHandler):
  def __init__(self,*a,**kw):super().__init__(*a,directory=str(ROOT/'public'),**kw)
  def send_json(self,x,code=200):
   b=json.dumps(x).encode();self.send_response(code);self.send_header('Content-Type','application/json');self.send_header('Cache-Control','no-store');self.end_headers();self.wfile.write(b)
  def do_GET(self):
   u=urllib.parse.urlparse(self.path)
+  if u.path=='/api/live':return self.send_json(live_games())
   if u.path=='/api/health':return self.send_json({'status':'ok','service':'Gridiron IQ','timestamp':stamp()})
   if u.path=='/api/status':
    with LOCK:x={'health':dict(state['health']),'games':[{k:g.get(k) for k in ['game_id','away_team','home_team','gameday','gametime','week','season','home_score','away_score','roof','stadium','game_type']} for g in state['games']]}
