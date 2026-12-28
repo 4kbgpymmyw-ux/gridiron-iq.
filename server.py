@@ -44,7 +44,7 @@ def refresh_odds():
   rows=json.loads(fetch(url));assert isinstance(rows,list)
   with LOCK:state['odds']={(r['away_team'],r['home_team'],r['commence_time'][:10]):r for r in rows}
   health('sportsbook odds',True,f'{len(rows)} matchups')
- except Exception as e:health('sportsbook odds',False,type(e).__name__)
+ except Exception as e:health('sportsbook odds',False,('HTTP '+str(e.code)) if hasattr(e,'code') else type(e).__name__)
 COORD={'BUF':(42.77,-78.79),'GB':(44.50,-88.06),'CHI':(41.86,-87.62),'PIT':(40.45,-80.02),'BAL':(39.28,-76.62),'KC':(39.05,-94.48),'DEN':(39.74,-105.02),'NE':(42.09,-71.26),'NYJ':(40.81,-74.07),'NYG':(40.81,-74.07),'PHI':(39.90,-75.17),'CLE':(41.51,-81.70),'CIN':(39.10,-84.52),'SEA':(47.60,-122.33),'SF':(37.40,-121.97),'MIA':(25.96,-80.24),'TB':(27.98,-82.50),'CAR':(35.23,-80.85),'JAC':(30.32,-81.64),'TEN':(36.17,-86.77),'WAS':(38.91,-76.86)}
 def refresh_weather():
  with LOCK:games=list(state['games'])
