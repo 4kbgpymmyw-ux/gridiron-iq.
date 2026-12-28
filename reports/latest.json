@@ -1,94 +1,94 @@
 FEED historical schedules: True 7548 records
 FEED sportsbook odds: False Set ODDS_API_KEY
 {
-  "date": "2026-12-27",
-  "generated": "2026-12-27T22:40:55.186084+00:00",
+  "date": "2026-12-28",
+  "generated": "2026-12-28T14:57:29.539505+00:00",
   "games": [
     {
-      "kickoff": "2026-12-27T20:20:00-05:00",
-      "game": "2026_16_JAX_DAL",
-      "away": "JAX",
-      "home": "DAL",
-      "environment": null,
+      "kickoff": "2026-12-28T20:15:00-05:00",
+      "game": "2026_16_NYG_DET",
+      "away": "NYG",
+      "home": "DET",
+      "environment": "Indoor primetime",
       "projection": {
-        "away": 25.3,
-        "home": 24.6
+        "away": 20.5,
+        "home": 26.3
       },
       "splits": {
         "away": {
           "overall": {
             "n": 99,
-            "scored": 22.26,
-            "allowed": 22.04,
-            "win_pct": 48.5
+            "scored": 18.76,
+            "allowed": 24.0,
+            "win_pct": 35.4
           },
           "recent": {
             "n": 8,
-            "scored": 27.75,
-            "allowed": 16.12,
-            "win_pct": 75.0
+            "scored": 22.25,
+            "allowed": 23.5,
+            "win_pct": 62.5
           },
           "Indoor primetime": {
             "n": 1,
-            "scored": 31.0,
-            "allowed": 24.0,
-            "win_pct": 100.0
+            "scored": 6.0,
+            "allowed": 28.0,
+            "win_pct": 0.0
           },
           "Indoor non-primetime": {
             "n": 17,
-            "scored": 21.82,
-            "allowed": 25.24,
-            "win_pct": 47.1
+            "scored": 21.88,
+            "allowed": 30.0,
+            "win_pct": 29.4
           },
           "Outdoor primetime": {
-            "n": 9,
-            "scored": 22.11,
-            "allowed": 21.56,
-            "win_pct": 55.6
+            "n": 18,
+            "scored": 15.94,
+            "allowed": 23.56,
+            "win_pct": 22.2
           },
           "Outdoor non-primetime": {
-            "n": 72,
-            "scored": 22.26,
-            "allowed": 21.32,
-            "win_pct": 47.2
+            "n": 63,
+            "scored": 18.92,
+            "allowed": 22.44,
+            "win_pct": 41.3
           }
         },
         "home": {
           "overall": {
             "n": 99,
-            "scored": 27.63,
-            "allowed": 24.35,
-            "win_pct": 56.1
+            "scored": 27.12,
+            "allowed": 23.87,
+            "win_pct": 60.1
           },
           "recent": {
             "n": 8,
-            "scored": 32.12,
-            "allowed": 32.25,
-            "win_pct": 37.5
+            "scored": 27.12,
+            "allowed": 19.25,
+            "win_pct": 87.5
           },
           "Indoor primetime": {
-            "n": 18,
-            "scored": 27.33,
-            "allowed": 24.39,
-            "win_pct": 58.3
+            "n": 11,
+            "scored": 31.0,
+            "allowed": 20.55,
+            "win_pct": 90.9
           },
           "Indoor non-primetime": {
-            "n": 38,
-            "scored": 30.26,
-            "allowed": 24.34,
-            "win_pct": 63.2
+            "n": 57,
+            "scored": 29.16,
+            "allowed": 24.02,
+            "win_pct": 59.6
           },
           "Outdoor primetime": {
-            "n": 16,
-            "scored": 25.19,
-            "allowed": 23.06,
+            "n": 10,
+            "scored": 25.3,
+            "allowed": 27.4,
             "win_pct": 50.0
           },
           "Outdoor non-primetime": {
-            "n": 27,
-            "scored": 25.56,
-            "allowed": 25.11,
-            "win_pct": 48.1
+            "n": 21,
+            "scored": 20.43,
+            "allowed": 23.52,
+            "win_pct": 50.0
           }
         }
       },
@@ -98,15 +98,15 @@ FEED sportsbook odds: False Set ODDS_API_KEY
         "historical schedules": {
           "ok": true,
           "message": "7548 records",
-          "checked": "2026-12-27T22:40:55.185978+00:00"
+          "checked": "2026-12-28T14:57:29.539419+00:00"
         },
         "sportsbook odds": {
           "ok": false,
           "message": "Set ODDS_API_KEY",
-          "checked": "2026-12-27T22:40:55.186070+00:00"
+          "checked": "2026-12-28T14:57:29.539493+00:00"
         }
       },
-      "generated": "2026-12-27T22:40:55.193454+00:00",
+      "generated": "2026-12-28T14:57:29.544963+00:00",
       "limitations": "Untrained descriptive baseline; weather displayed only. Expert, injury, travel and player feeds not connected. No calibrated probabilities or validated picks."
     }
   ]
