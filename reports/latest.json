@@ -2,7 +2,7 @@ FEED historical schedules: True 7548 records
 FEED sportsbook odds: False Set ODDS_API_KEY
 {
   "date": "2026-12-28",
-  "generated": "2026-12-28T20:46:18.907264+00:00",
+  "generated": "2026-12-28T22:46:47.177653+00:00",
   "games": [
     {
       "kickoff": "2026-12-28T20:15:00-05:00",
@@ -98,15 +98,15 @@ FEED sportsbook odds: False Set ODDS_API_KEY
         "historical schedules": {
           "ok": true,
           "message": "7548 records",
-          "checked": "2026-12-28T20:46:18.907190+00:00"
+          "checked": "2026-12-28T22:46:47.177528+00:00"
         },
         "sportsbook odds": {
           "ok": false,
           "message": "Set ODDS_API_KEY",
-          "checked": "2026-12-28T20:46:18.907255+00:00"
+          "checked": "2026-12-28T22:46:47.177639+00:00"
         }
       },
-      "generated": "2026-12-28T20:46:18.913739+00:00",
+      "generated": "2026-12-28T22:46:47.186778+00:00",
       "limitations": "Untrained descriptive baseline; weather displayed only. Expert, injury, travel and player feeds not connected. No calibrated probabilities or validated picks."
     }
   ]
