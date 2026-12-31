@@ -1,6 +1,6 @@
 {
   "date": "2026-12-31",
-  "generated": "2026-12-31T20:44:59.381277+00:00",
+  "generated": "2026-12-31T22:42:47.404306+00:00",
   "games": [
     {
       "kickoff": "2026-12-31T20:15:00-05:00",
@@ -96,10 +96,10 @@
         "historical schedules": {
           "ok": true,
           "message": "7548 records",
-          "checked": "2026-12-31T20:44:59.381208+00:00"
+          "checked": "2026-12-31T22:42:47.404250+00:00"
         }
       },
-      "generated": "2026-12-31T20:44:59.386873+00:00",
+      "generated": "2026-12-31T22:42:47.409918+00:00",
       "limitations": "Untrained descriptive baseline; weather displayed only. Expert, injury, travel and player feeds not connected. No calibrated probabilities or validated picks."
     }
   ]
