@@ -1,0 +1,106 @@
+{
+  "date": "2026-12-31",
+  "generated": "2026-12-31T20:44:59.381277+00:00",
+  "games": [
+    {
+      "kickoff": "2026-12-31T20:15:00-05:00",
+      "game": "2026_17_BAL_CIN",
+      "away": "BAL",
+      "home": "CIN",
+      "environment": "Outdoor primetime",
+      "projection": {
+        "away": 24.2,
+        "home": 24.2
+      },
+      "splits": {
+        "away": {
+          "overall": {
+            "n": 100,
+            "scored": 24.95,
+            "allowed": 21.32,
+            "win_pct": 56.5
+          },
+          "recent": {
+            "n": 8,
+            "scored": 20.5,
+            "allowed": 27.38,
+            "win_pct": 18.8
+          },
+          "Indoor primetime": {
+            "n": 4,
+            "scored": 26.0,
+            "allowed": 19.75,
+            "win_pct": 75.0
+          },
+          "Indoor non-primetime": {
+            "n": 7,
+            "scored": 28.57,
+            "allowed": 19.43,
+            "win_pct": 85.7
+          },
+          "Outdoor primetime": {
+            "n": 24,
+            "scored": 26.42,
+            "allowed": 23.71,
+            "win_pct": 58.3
+          },
+          "Outdoor non-primetime": {
+            "n": 65,
+            "scored": 23.95,
+            "allowed": 20.74,
+            "win_pct": 51.5
+          }
+        },
+        "home": {
+          "overall": {
+            "n": 99,
+            "scored": 25.74,
+            "allowed": 23.71,
+            "win_pct": 56.6
+          },
+          "recent": {
+            "n": 8,
+            "scored": 26.5,
+            "allowed": 22.62,
+            "win_pct": 62.5
+          },
+          "Indoor primetime": {
+            "n": 2,
+            "scored": 27.0,
+            "allowed": 27.0,
+            "win_pct": 50.0
+          },
+          "Indoor non-primetime": {
+            "n": 9,
+            "scored": 28.0,
+            "allowed": 20.44,
+            "win_pct": 77.8
+          },
+          "Outdoor primetime": {
+            "n": 17,
+            "scored": 23.94,
+            "allowed": 23.29,
+            "win_pct": 58.8
+          },
+          "Outdoor non-primetime": {
+            "n": 71,
+            "scored": 25.85,
+            "allowed": 24.13,
+            "win_pct": 53.5
+          }
+        }
+      },
+      "weather": null,
+      "markets": [],
+      "health": {
+        "historical schedules": {
+          "ok": true,
+          "message": "7548 records",
+          "checked": "2026-12-31T20:44:59.381208+00:00"
+        }
+      },
+      "generated": "2026-12-31T20:44:59.386873+00:00",
+      "limitations": "Untrained descriptive baseline; weather displayed only. Expert, injury, travel and player feeds not connected. No calibrated probabilities or validated picks."
+    }
+  ]
+}
