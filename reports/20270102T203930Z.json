@@ -1,0 +1,206 @@
+{
+  "date": "2027-01-02",
+  "generated": "2027-01-02T20:39:30.605289+00:00",
+  "games": [
+    {
+      "kickoff": "2027-01-02T16:30:00-05:00",
+      "game": "2026_17_WAS_JAX",
+      "away": "WAS",
+      "home": "JAX",
+      "environment": "Outdoor non-primetime",
+      "projection": {
+        "away": 21.5,
+        "home": 23.4
+      },
+      "splits": {
+        "away": {
+          "overall": {
+            "n": 100,
+            "scored": 21.51,
+            "allowed": 24.75,
+            "win_pct": 44.0
+          },
+          "recent": {
+            "n": 8,
+            "scored": 20.75,
+            "allowed": 19.5,
+            "win_pct": 62.5
+          },
+          "Indoor primetime": {
+            "n": 2,
+            "scored": 15.5,
+            "allowed": 33.0,
+            "win_pct": 50.0
+          },
+          "Indoor non-primetime": {
+            "n": 16,
+            "scored": 20.56,
+            "allowed": 24.94,
+            "win_pct": 50.0
+          },
+          "Outdoor primetime": {
+            "n": 19,
+            "scored": 21.32,
+            "allowed": 24.26,
+            "win_pct": 47.4
+          },
+          "Outdoor non-primetime": {
+            "n": 63,
+            "scored": 22.0,
+            "allowed": 24.59,
+            "win_pct": 41.3
+          }
+        },
+        "home": {
+          "overall": {
+            "n": 100,
+            "scored": 22.34,
+            "allowed": 22.06,
+            "win_pct": 49.0
+          },
+          "recent": {
+            "n": 8,
+            "scored": 26.25,
+            "allowed": 18.25,
+            "win_pct": 75.0
+          },
+          "Indoor primetime": {
+            "n": 2,
+            "scored": 30.5,
+            "allowed": 24.0,
+            "win_pct": 100.0
+          },
+          "Indoor non-primetime": {
+            "n": 17,
+            "scored": 21.82,
+            "allowed": 25.24,
+            "win_pct": 47.1
+          },
+          "Outdoor primetime": {
+            "n": 9,
+            "scored": 22.11,
+            "allowed": 21.56,
+            "win_pct": 55.6
+          },
+          "Outdoor non-primetime": {
+            "n": 72,
+            "scored": 22.26,
+            "allowed": 21.32,
+            "win_pct": 47.2
+          }
+        }
+      },
+      "weather": null,
+      "markets": [],
+      "health": {
+        "historical schedules": {
+          "ok": true,
+          "message": "7548 records",
+          "checked": "2027-01-02T20:39:30.605185+00:00"
+        }
+      },
+      "generated": "2027-01-02T20:39:30.612195+00:00",
+      "limitations": "Untrained descriptive baseline; weather displayed only. Expert, injury, travel and player feeds not connected. No calibrated probabilities or validated picks."
+    },
+    {
+      "kickoff": "2027-01-02T20:00:00-05:00",
+      "game": "2026_17_KC_LAC",
+      "away": "KC",
+      "home": "LAC",
+      "environment": "Indoor primetime",
+      "projection": {
+        "away": 24.2,
+        "home": 21.1
+      },
+      "splits": {
+        "away": {
+          "overall": {
+            "n": 100,
+            "scored": 24.52,
+            "allowed": 19.29,
+            "win_pct": 68.0
+          },
+          "recent": {
+            "n": 8,
+            "scored": 23.88,
+            "allowed": 14.62,
+            "win_pct": 62.5
+          },
+          "Indoor primetime": {
+            "n": 6,
+            "scored": 27.5,
+            "allowed": 20.5,
+            "win_pct": 83.3
+          },
+          "Indoor non-primetime": {
+            "n": 12,
+            "scored": 27.08,
+            "allowed": 18.5,
+            "win_pct": 83.3
+          },
+          "Outdoor primetime": {
+            "n": 28,
+            "scored": 22.96,
+            "allowed": 20.43,
+            "win_pct": 60.7
+          },
+          "Outdoor non-primetime": {
+            "n": 54,
+            "scored": 24.43,
+            "allowed": 18.74,
+            "win_pct": 66.7
+          }
+        },
+        "home": {
+          "overall": {
+            "n": 100,
+            "scored": 22.55,
+            "allowed": 22.72,
+            "win_pct": 49.0
+          },
+          "recent": {
+            "n": 8,
+            "scored": 21.88,
+            "allowed": 26.88,
+            "win_pct": 37.5
+          },
+          "Indoor primetime": {
+            "n": 23,
+            "scored": 25.04,
+            "allowed": 22.91,
+            "win_pct": 56.5
+          },
+          "Indoor non-primetime": {
+            "n": 42,
+            "scored": 23.26,
+            "allowed": 24.36,
+            "win_pct": 45.2
+          },
+          "Outdoor primetime": {
+            "n": 5,
+            "scored": 21.4,
+            "allowed": 18.8,
+            "win_pct": 40.0
+          },
+          "Outdoor non-primetime": {
+            "n": 30,
+            "scored": 19.83,
+            "allowed": 20.93,
+            "win_pct": 50.0
+          }
+        }
+      },
+      "weather": null,
+      "markets": [],
+      "health": {
+        "historical schedules": {
+          "ok": true,
+          "message": "7548 records",
+          "checked": "2027-01-02T20:39:30.605185+00:00"
+        }
+      },
+      "generated": "2027-01-02T20:39:30.620540+00:00",
+      "limitations": "Untrained descriptive baseline; weather displayed only. Expert, injury, travel and player feeds not connected. No calibrated probabilities or validated picks."
+    }
+  ]
+}
