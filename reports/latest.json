@@ -1,6 +1,6 @@
 {
   "date": "2027-01-02",
-  "generated": "2027-01-02T16:41:05.322577+00:00",
+  "generated": "2027-01-02T18:47:01.747243+00:00",
   "games": [
     {
       "kickoff": "2027-01-02T16:30:00-05:00",
@@ -96,10 +96,10 @@
         "historical schedules": {
           "ok": true,
           "message": "7548 records",
-          "checked": "2027-01-02T16:41:05.322477+00:00"
+          "checked": "2027-01-02T18:47:01.747140+00:00"
         }
       },
-      "generated": "2027-01-02T16:41:05.330292+00:00",
+      "generated": "2027-01-02T18:47:01.754629+00:00",
       "limitations": "Untrained descriptive baseline; weather displayed only. Expert, injury, travel and player feeds not connected. No calibrated probabilities or validated picks."
     },
     {
@@ -196,10 +196,10 @@
         "historical schedules": {
           "ok": true,
           "message": "7548 records",
-          "checked": "2027-01-02T16:41:05.322477+00:00"
+          "checked": "2027-01-02T18:47:01.747140+00:00"
         }
       },
-      "generated": "2027-01-02T16:41:05.339114+00:00",
+      "generated": "2027-01-02T18:47:01.763168+00:00",
       "limitations": "Untrained descriptive baseline; weather displayed only. Expert, injury, travel and player feeds not connected. No calibrated probabilities or validated picks."
     }
   ]
